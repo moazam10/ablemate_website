@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Task Details - Ablemate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-3">{{ task.title }}</h2>
+
+    <!-- Task Overview -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <p><strong>Description:</strong> {{ task.description }}</p>
+            <p><strong>Category:</strong> {{ task.category.value.replace("_", " ").title() }}</p>
+            <p><strong>Urgency:</strong> {{ task.urgency_level }}</p>
+            <p><strong>Status:</strong> {{ task.status.value.title() }}</p>
+            <p><strong>Scheduled Time:</strong> {{ task.scheduled_time }}</p>
+            <p><strong>Location:</strong> {{ task.location }}</p>
+            <p><strong>Estimated Duration:</strong> {{ task.estimated_duration }} minutes</p>
+            <p><strong>Required Skills:</strong> {{ task.required_skills }}</p>
+            <p><strong>Created At:</strong> {{ task.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+        </div>
+    </div>
+
+    <!-- Approval Section for Dependent -->
+    {% if current_user.id == task.created_by_id and task.status.value == 'pending' %}
+        <h5 class="mt-4">Interested Volunteers</h5>
+        {% if matches %}
+            {% for match in matches %}
+                <div class="border rounded p-3 mb-3">
+                    <p><strong>{{ match.volunteer.get_full_name() }}</strong> (Match Score: {{ match.match_score }})</p>
+                    <p>Email: {{ match.volunteer.email }}</p>
+                    <form action="{{ url_for('tasks.approve_volunteer', task_id=task.id, volunteer_id=match.volunteer.id) }}" method="post">
+                        <button class="btn btn-success btn-sm">
+                            <i class="fas fa-check-circle"></i> Approve
+                        </button>
+                    </form>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-muted">No volunteers have shown interest yet.</p>
+        {% endif %}
+    {% endif %}
+
+    <!-- Assigned Volunteer Info -->
+    {% if task.assignee %}
+        <hr>
+        <h5 class="mt-4">Assigned Volunteer</h5>
+        <p><strong>{{ task.assignee.get_full_name() }}</strong></p>
+        <p>Email: {{ task.assignee.email }}</p>
+        <p>Phone: {{ task.assignee.phone }}</p>
+    {% endif %}
+
+    <!-- Mark as Complete for Volunteer -->
+    {% if current_user.id == task.assigned_to_id and task.status.value == 'approved' %}
+        <form action="{{ url_for('tasks.complete_task', task_id=task.id) }}" method="post">
+            <button class="btn btn-primary mt-3" type="submit">
+                <i class="fas fa-check"></i> Mark as Complete
+            </button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

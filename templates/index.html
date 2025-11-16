@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-section bg-gradient-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center min-vh-75">
+            <div class="col-lg-6">
+                <div class="hero-content">
+                    <h1 class="display-4 fw-bold mb-4">
+                        Connecting <span class="text-accent">Hearts</span> & <span class="text-accent">Hands</span>
+                    </h1>
+                    <p class="lead mb-4">
+                        AI-powered volunteer matching that connects people who need assistance with compassionate volunteers in their community.
+                    </p>
+                    <div class="d-flex flex-column flex-sm-row gap-3">
+                        <a href="{{ url_for('auth.signup_volunteer') }}" class="btn btn-accent btn-lg px-4">
+                            <i class="fas fa-hands-helping me-2"></i>Become a Volunteer
+                        </a>
+                        <a href="{{ url_for('auth.signup_dependent') }}" class="btn btn-outline-light btn-lg px-4">
+                            <i class="fas fa-user-friends me-2"></i>Get Assistance
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image">
+                    <img src="{{ url_for('static', filename='images/volunteer-hero.jpg') }}"
+                         alt="Volunteer helping elderly person" class="img-fluid rounded-lg shadow-lg">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">Intelligent Matching for Better Outcomes</h2>
+            <p class="lead text-muted">Our AI-powered platform ensures the right volunteer meets the right need at the right time.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card text-center p-4">
+                    <div class="feature-icon bg-primary text-white rounded-circle mb-3 mx-auto">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Smart Matching</h5>
+                    <p class="text-muted">AI considers skills, location, availability, and preferences for optimal matches.</p>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card text-center p-4">
+                    <div class="feature-icon bg-success text-white rounded-circle mb-3 mx-auto">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Trust & Safety</h5>
+                    <p class="text-muted">Comprehensive screening and real-time feedback ensure reliable connections.</p>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card text-center p-4">
+                    <div class="feature-icon bg-info text-white rounded-circle mb-3 mx-auto">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Location-Aware</h5>
+                    <p class="text-muted">Find help nearby with integrated mapping and route optimization.</p>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card text-center p-4">
+                    <div class="feature-icon bg-warning text-white rounded-circle mb-3 mx-auto">
+                        <i class="fas fa-balance-scale"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Fair Distribution</h5>
+                    <p class="text-muted">Balanced task assignment prevents volunteer burnout and ensures equity.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">How Ablemate Works</h2>
+            <p class="lead text-muted">Three simple steps to connect and make a difference</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="step-card text-center">
+                    <div class="step-number bg-primary text-white rounded-circle mb-3 mx-auto">1</div>
+                    <h5 class="fw-bold mb-3">Create Your Profile</h5>
+                    <p class="text-muted">Sign up as a volunteer or someone who needs assistance. Tell us about your skills, availability, or support needs.</p>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="step-card text-center">
+                    <div class="step-number bg-success text-white rounded-circle mb-3 mx-auto">2</div>
+                    <h5 class="fw-bold mb-3">Smart Matching</h5>
+                    <p class="text-muted">Our AI analyzes compatibility based on skills, location, schedule, and preferences to find the perfect match.</p>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="step-card text-center">
+                    <div class="step-number bg-info text-white rounded-circle mb-3 mx-auto">3</div>
+                    <h5 class="fw-bold mb-3">Connect & Help</h5>
+                    <p class="text-muted">Get connected, coordinate details, and make a positive impact in your community with full support tracking.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h3 class="fw-bold mb-2">Ready to Make a Difference?</h3>
+                <p class="mb-0">Join thousands of volunteers and community members who are already connected through Ablemate.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('dashboard.home') }}" class="btn btn-accent btn-lg">
+                        <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-accent btn-lg">
+                        <i class="fas fa-sign-in-alt me-2"></i>Get Started Today
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center g-4">
+            <div class="col-lg-3 col-6">
+                <div class="stat-item">
+                    <h3 class="display-4 fw-bold text-primary mb-2">500+</h3>
+                    <p class="text-muted">Active Volunteers</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="stat-item">
+                    <h3 class="display-4 fw-bold text-success mb-2">1,200+</h3>
+                    <p class="text-muted">Tasks Completed</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="stat-item">
+                    <h3 class="display-4 fw-bold text-info mb-2">98%</h3>
+                    <p class="text-muted">Match Success Rate</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="stat-item">
+                    <h3 class="display-4 fw-bold text-warning mb-2">50+</h3>
+                    <p class="text-muted">Cities Served</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up for Assistance - Ablemate{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-user-friends text-info mb-3" style="font-size: 3rem;"></i>
+                        <h2 class="fw-bold mb-2">Get Connected to Help</h2>
+                        <p class="text-muted">Join our community and find the assistance you need</p>
+                    </div>
+
+                    <form method="POST" enctype="multipart/form-data">
+                        {{ form.hidden_tag() }}
+
+                        <!-- Aadhaar Upload Section (FIXED) -->
+                        <div class="mb-4">
+                            <label for="{{ form.aadhaar_pdf.id }}" class="form-label fw-semibold">Upload Aadhaar Card (PDF)</label>
+                            {{ form.aadhaar_pdf(class="form-control") }}
+                            {% if form.aadhaar_pdf.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.aadhaar_pdf.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Keep all your other fields the same -->
+                        <!-- First Name & Last Name -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.first_name.id }}" class="form-label fw-semibold">First Name</label>
+                                {{ form.first_name(class="form-control") }}
+                                {% if form.first_name.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.first_name.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.last_name.id }}" class="form-label fw-semibold">Last Name</label>
+                                {{ form.last_name(class="form-control") }}
+                                {% if form.last_name.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.last_name.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Username & Email -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.username.id }}" class="form-label fw-semibold">Username</label>
+                                {{ form.username(class="form-control") }}
+                                {% if form.username.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.username.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.email.id }}" class="form-label fw-semibold">Email</label>
+                                {{ form.email(class="form-control") }}
+                                {% if form.email.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.email.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="mb-3">
+                            <label for="{{ form.phone.id }}" class="form-label fw-semibold">Phone Number</label>
+                            {{ form.phone(class="form-control") }}
+                            {% if form.phone.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.phone.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Passwords -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.password.id }}" class="form-label fw-semibold">Password</label>
+                                {{ form.password(class="form-control") }}
+                                {% if form.password.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.password.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.password2.id }}" class="form-label fw-semibold">Confirm Password</label>
+                                {{ form.password2(class="form-control") }}
+                                {% if form.password2.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.password2.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Address -->
+                        <div class="mb-3">
+                            <label for="{{ form.address.id }}" class="form-label fw-semibold">Address</label>
+                            {{ form.address(class="form-control", rows="3") }}
+                            {% if form.address.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.address.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Needs Description -->
+                        <div class="mb-3">
+                            <label for="{{ form.needs_description.id }}" class="form-label fw-semibold">Support Needs</label>
+                            {{ form.needs_description(class="form-control", rows="4") }}
+                            <div class="form-text">{{ form.needs_description.description }}</div>
+                            {% if form.needs_description.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.needs_description.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Emergency Contact -->
+                        <div class="mb-3">
+                            <label for="{{ form.emergency_contact.id }}" class="form-label fw-semibold">Emergency Contact</label>
+                            {{ form.emergency_contact(class="form-control") }}
+                            <div class="form-text">{{ form.emergency_contact.description }}</div>
+                            {% if form.emergency_contact.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.emergency_contact.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Special Requirements -->
+                        <div class="mb-4">
+                            <label for="{{ form.special_requirements.id }}" class="form-label fw-semibold">Special Requirements</label>
+                            {{ form.special_requirements(class="form-control", rows="3") }}
+                            <div class="form-text">{{ form.special_requirements.description }}</div>
+                            {% if form.special_requirements.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.special_requirements.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <button type="submit" class="btn btn-info btn-lg w-100 mb-3">
+                            <i class="fas fa-user-friends me-2"></i>Join for Assistance
+                        </button>
+                    </form>
+
+                    <div class="text-center">
+                        <p class="text-muted">Already have an account? 
+                            <a href="{{ url_for('auth.login') }}" class="text-decoration-none">Sign in here</a>
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

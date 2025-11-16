@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+
+{% block title %}Create Task - Ablemate{% endblock %}
+
+{% block extra_head %}
+<script async defer src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key }}&libraries=places&callback=initMap"></script>
+<script src="{{ url_for('static', filename='js/maps.js') }}"></script>
+<script src="{{ url_for('static', filename='js/calendar.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h4 class="mb-0">
+                        <i class="fas fa-plus-circle text-primary me-2"></i>Request Assistance
+                    </h4>
+                    <p class="text-muted mb-0">Tell us what help you need and we'll connect you with the right volunteer</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" id="taskForm">
+                        {{ form.hidden_tag() }}
+                        
+                        <!-- Task Title -->
+                        <div class="mb-4">
+                            <label for="{{ form.title.id }}" class="form-label fw-semibold">
+                                <i class="fas fa-heading me-2"></i>Task Title
+                            </label>
+                            {{ form.title(class="form-control form-control-lg", placeholder="Brief, clear title for your request") }}
+                            {% if form.title.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.title.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Category and Urgency -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="{{ form.category.id }}" class="form-label fw-semibold">
+                                    <i class="fas fa-tags me-2"></i>Category
+                                </label>
+                                {{ form.category(class="form-select") }}
+                                {% if form.category.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.category.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.urgency_level.id }}" class="form-label fw-semibold">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>Urgency Level
+                                </label>
+                                {{ form.urgency_level(class="form-select") }}
+                                {% if form.urgency_level.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.urgency_level.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label for="{{ form.description.id }}" class="form-label fw-semibold">
+                                <i class="fas fa-align-left me-2"></i>Task Description
+                            </label>
+                            {{ form.description(class="form-control", rows="4", placeholder="Provide detailed information about what help you need...") }}
+                            {% if form.description.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.description.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Duration and Schedule -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="{{ form.estimated_duration.id }}" class="form-label fw-semibold">
+                                    <i class="fas fa-clock me-2"></i>Estimated Duration (minutes)
+                                </label>
+                                {{ form.estimated_duration(class="form-control", placeholder="e.g., 60") }}
+                                {% if form.estimated_duration.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.estimated_duration.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.scheduled_time.id }}" class="form-label fw-semibold">
+                                    <i class="fas fa-calendar me-2"></i>Preferred Date & Time
+                                </label>
+                                <div class="input-group">
+                                    {{ form.scheduled_time(class="form-control datetime-picker", placeholder="Select date and time") }}
+                                    <button type="button" class="btn btn-outline-secondary" id="quickDateBtn" data-bs-toggle="dropdown">
+                                        <i class="fas fa-clock"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item" href="#" data-time="today">Today</a></li>
+                                        <li><a class="dropdown-item" href="#" data-time="tomorrow">Tomorrow</a></li>
+                                        <li><a class="dropdown-item" href="#" data-time="weekend">This Weekend</a></li>
+                                        <li><a class="dropdown-item" href="#" data-time="next-week">Next Week</a></li>
+                                    </ul>
+                                </div>
+                                <small class="form-text text-muted">Leave blank for flexible scheduling</small>
+                                {% if form.scheduled_time.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.scheduled_time.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Location -->
+                        <div class="mb-4">
+                            <label for="{{ form.location.id }}" class="form-label fw-semibold">
+                                <i class="fas fa-map-marker-alt me-2"></i>Location
+                            </label>
+                            <div class="input-group">
+                                {{ form.location(class="form-control", placeholder="Enter address or location", id="locationInput") }}
+                                <button type="button" class="btn btn-outline-secondary" id="getCurrentLocation">
+                                    <i class="fas fa-crosshairs"></i>
+                                </button>
+                            </div>
+                            {% if form.location.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.location.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            {{ form.latitude() }}
+                            {{ form.longitude() }}
+                        </div>
+
+                        <!-- Map Display -->
+                        <div class="mb-4">
+                            <div id="map" style="height: 250px; border-radius: 0.5rem;" class="border"></div>
+                        </div>
+
+                        <!-- Required Skills -->
+                        <div class="mb-4">
+                            <label for="{{ form.required_skills.id }}" class="form-label fw-semibold">
+                                <i class="fas fa-tools me-2"></i>Required Skills (Optional)
+                            </label>
+                            {{ form.required_skills(class="form-control", rows="2", placeholder="e.g., driving license, heavy lifting, computer skills") }}
+                            <div class="form-text">{{ form.required_skills.description }}</div>
+                            {% if form.required_skills.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.required_skills.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Additional Notes -->
+                        <div class="mb-4">
+                            <label for="{{ form.notes.id }}" class="form-label fw-semibold">
+                                <i class="fas fa-sticky-note me-2"></i>Additional Notes
+                            </label>
+                            {{ form.notes(class="form-control", rows="3", placeholder="Any additional information or special requirements...") }}
+                            {% if form.notes.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.notes.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('dashboard.dependent') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Request
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Help Modal -->
+<div class="modal fade" id="helpModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-question-circle me-2"></i>Tips for Creating a Great Request
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="list-unstyled">
+                    <li class="mb-3">
+                        <i class="fas fa-check text-success me-2"></i>
+                        <strong>Be Specific:</strong> Clear descriptions help volunteers understand exactly what you need.
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-check text-success me-2"></i>
+                        <strong>Include Details:</strong> Mention any special requirements or accessibility needs.
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-check text-success me-2"></i>
+                        <strong>Set Realistic Time:</strong> Give an honest estimate of how long the task might take.
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-check text-success me-2"></i>
+                        <strong>Location Accuracy:</strong> Precise location helps volunteers plan their travel.
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="position-fixed bottom-0 end-0 p-3">
+    <button type="button" class="btn btn-info btn-sm rounded-circle" data-bs-toggle="modal" data-bs-target="#helpModal">
+        <i class="fas fa-question"></i>
+    </button>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize datetime-local input with current date
+    const scheduledTimeInput = document.getElementById('{{ form.scheduled_time.id }}');
+    if (scheduledTimeInput) {
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        scheduledTimeInput.min = now.toISOString().slice(0, 16);
+        
+        // Add custom styling to datetime input
+        scheduledTimeInput.addEventListener('focus', function() {
+            this.classList.add('datetime-focused');
+        });
+        
+        scheduledTimeInput.addEventListener('blur', function() {
+            this.classList.remove('datetime-focused');
+        });
+    }
+
+    // Quick date selection handlers
+    document.querySelectorAll('[data-time]').forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            const timeType = this.getAttribute('data-time');
+            const now = new Date();
+            let targetDate = new Date();
+            
+            switch(timeType) {
+                case 'today':
+                    targetDate.setHours(now.getHours() + 2, 0, 0, 0);
+                    break;
+                case 'tomorrow':
+                    targetDate.setDate(now.getDate() + 1);
+                    targetDate.setHours(9, 0, 0, 0);
+                    break;
+                case 'weekend':
+                    const dayOfWeek = now.getDay();
+                    const daysUntilSaturday = (6 - dayOfWeek) % 7;
+                    targetDate.setDate(now.getDate() + daysUntilSaturday);
+                    targetDate.setHours(10, 0, 0, 0);
+                    break;
+                case 'next-week':
+                    const daysUntilNextMonday = ((7 - now.getDay()) % 7) + 1;
+                    targetDate.setDate(now.getDate() + daysUntilNextMonday);
+                    targetDate.setHours(9, 0, 0, 0);
+                    break;
+            }
+            
+            // Format for datetime-local input
+            targetDate.setMinutes(targetDate.getMinutes() - targetDate.getTimezoneOffset());
+            scheduledTimeInput.value = targetDate.toISOString().slice(0, 16);
+            
+            // Add visual feedback
+            scheduledTimeInput.classList.add('is-valid');
+            setTimeout(() => {
+                scheduledTimeInput.classList.remove('is-valid');
+            }, 2000);
+        });
+    });
+
+    // Get current location
+    document.getElementById('getCurrentLocation').addEventListener('click', function() {
+        const button = this;
+        const originalHtml = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        button.disabled = true;
+        
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function(position) {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+                
+                document.getElementById('{{ form.latitude.id }}').value = lat;
+                document.getElementById('{{ form.longitude.id }}').value = lng;
+                
+                // Reverse geocode to get address
+                const geocoder = new google.maps.Geocoder();
+                geocoder.geocode({location: {lat: lat, lng: lng}}, function(results, status) {
+                    if (status === 'OK' && results[0]) {
+                        document.getElementById('locationInput').value = results[0].formatted_address;
+                        if (window.ablemateMap && window.ablemateMap.map) {
+                            window.ablemateMap.map.setCenter({lat: lat, lng: lng});
+                            if (window.ablemateMap.marker) {
+                                window.ablemateMap.marker.setPosition({lat: lat, lng: lng});
+                            }
+                        }
+                    }
+                    
+                    button.innerHTML = originalHtml;
+                    button.disabled = false;
+                });
+            }, function(error) {
+                button.innerHTML = originalHtml;
+                button.disabled = false;
+                alert('Unable to get your location. Please enter your address manually.');
+            });
+        } else {
+            button.innerHTML = originalHtml;
+            button.disabled = false;
+            alert('Geolocation is not supported by your browser.');
+        }
+    });
+
+    // Enhanced form validation
+    const form = document.getElementById('taskForm');
+    form.addEventListener('submit', function(e) {
+        let isValid = true;
+        
+        // Check if scheduled time is in the future
+        if (scheduledTimeInput.value) {
+            const selectedTime = new Date(scheduledTimeInput.value);
+            const now = new Date();
+            
+            if (selectedTime <= now) {
+                e.preventDefault();
+                isValid = false;
+                scheduledTimeInput.classList.add('is-invalid');
+                
+                let feedback = scheduledTimeInput.parentNode.querySelector('.invalid-feedback');
+                if (!feedback) {
+                    feedback = document.createElement('div');
+                    feedback.className = 'invalid-feedback';
+                    scheduledTimeInput.parentNode.appendChild(feedback);
+                }
+                feedback.textContent = 'Please select a future date and time.';
+                feedback.style.display = 'block';
+            } else {
+                scheduledTimeInput.classList.remove('is-invalid');
+                const feedback = scheduledTimeInput.parentNode.querySelector('.invalid-feedback');
+                if (feedback) {
+                    feedback.style.display = 'none';
+                }
+            }
+        }
+        
+        if (isValid) {
+            // Show loading state
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Creating Request...';
+            submitBtn.disabled = true;
+        }
+    });
+});
+</script>
+{% endblock %}

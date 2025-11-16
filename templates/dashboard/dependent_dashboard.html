@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Ablemate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="bg-gradient-info text-white p-4 rounded-lg">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="h3 mb-2">Hello, {{ current_user.get_full_name() }}!</h1>
+                        <p class="mb-0">Manage your assistance requests and connect with helpful volunteers in your community.</p>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <a href="{{ url_for('tasks.create_task') }}" class="btn btn-accent btn-lg">
+                            <i class="fas fa-plus-circle me-2"></i>Request Help
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- My Tasks -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 pb-0">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list-check text-primary me-2"></i>My Assistance Requests
+                    </h5>
+                    <p class="text-muted small mb-3">Track your requests and manage volunteer responses</p>
+                </div>
+                <div class="card-body">
+                    {% if my_tasks %}
+                        {% for task in my_tasks %}
+                            <div class="task-item border rounded p-3 mb-3">
+                                <div class="row align-items-center">
+                                    <div class="col-lg-8">
+                                        <div class="d-flex align-items-start">
+                                            <div class="task-category-icon me-3">
+                                                {% if task.category.value == 'transportation' %}
+                                                    <i class="fas fa-car text-primary"></i>
+                                                {% elif task.category.value == 'shopping' %}
+                                                    <i class="fas fa-shopping-cart text-success"></i>
+                                                {% elif task.category.value == 'medical_assistance' %}
+                                                    <i class="fas fa-heartbeat text-danger"></i>
+                                                {% elif task.category.value == 'household_tasks' %}
+                                                    <i class="fas fa-home text-info"></i>
+                                                {% elif task.category.value == 'companionship' %}
+                                                    <i class="fas fa-users text-warning"></i>
+                                                {% elif task.category.value == 'technical_help' %}
+                                                    <i class="fas fa-laptop text-secondary"></i>
+                                                {% else %}
+                                                    <i class="fas fa-tasks text-muted"></i>
+                                                {% endif %}
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-1">{{ task.title }}</h6>
+                                                <p class="text-muted small mb-2">{{ task.description[:100] }}{% if task.description|length > 100 %}...{% endif %}</p>
+                                                <div class="d-flex flex-wrap gap-2 mb-2">
+                                                    <span class="badge bg-{% if task.status.value == 'pending' %}warning{% elif task.status.value == 'approved' %}success{% elif task.status.value == 'completed' %}primary{% else %}secondary{% endif %}">
+                                                        {{ task.status.value.title() }}
+                                                    </span>
+                                                    <span class="badge bg-light text-dark">
+                                                        <i class="fas fa-map-marker-alt me-1"></i>{{ task.location }}
+                                                    </span>
+                                                    <span class="badge bg-light text-dark">
+                                                        <i class="fas fa-clock me-1"></i>{{ task.estimated_duration }} min
+                                                    </span>
+                                                    {% if task.matches %}
+                                                        <span class="badge bg-info">
+                                                            {{ task.matches|length }} volunteer{% if task.matches|length != 1 %}s{% endif %} interested
+                                                        </span>
+                                                    {% endif %}
+                                                </div>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-calendar me-1"></i>Created {{ task.created_at.strftime('%B %d, %Y') }}
+                                                    {% if task.assignee %}
+                                                        • <i class="fas fa-user me-1"></i>Assigned to {{ task.assignee.get_full_name() }}
+                                                    {% endif %}
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-4 text-lg-end">
+                                        <div class="d-flex flex-column gap-2">
+                                            <a href="{{ url_for('tasks.task_details', task_id=task.id) }}" 
+                                               class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-eye me-1"></i>View Details
+                                            </a>
+                                            {% if task.status.value == 'completed' %}
+                                                <button class="btn btn-success btn-sm" disabled>
+                                                    <i class="fas fa-check me-1"></i>Completed
+                                                </button>
+                                            {% elif task.assignee and task.status.value == 'approved' %}
+                                                <button class="btn btn-info btn-sm" disabled>
+                                                    <i class="fas fa-clock me-1"></i>In Progress
+                                                </button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-plus-circle text-muted mb-3" style="font-size: 4rem;"></i>
+                            <h5 class="text-muted mb-3">You haven't requested any assistance yet</h5>
+                            <p class="text-muted mb-4">Create your first assistance request to get connected with helpful volunteers in your community.</p>
+                            <a href="{{ url_for('tasks.create_task') }}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-plus-circle me-2"></i>Request Help Now
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Quick Stats -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-bar text-info me-2"></i>Your Activity
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="stat-item">
+                                <h4 class="text-primary mb-1">{{ my_tasks|length }}</h4>
+                                <small class="text-muted">Total Requests</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-item">
+                                <h4 class="text-success mb-1">{{ my_tasks|selectattr('status.value', 'equalto', 'completed')|list|length }}</h4>
+                                <small class="text-muted">Completed</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Notifications -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0">
+                    <h6 class="mb-0">
+                        <i class="fas fa-bell text-warning me-2"></i>Recent Notifications
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if notifications %}
+                        {% for notification in notifications %}
+                            <div class="notification-item d-flex align-items-start mb-3">
+                                <div class="notification-icon me-3 mt-1">
+                                    <i class="fas fa-{% if notification.type == 'success' %}check-circle text-success{% elif notification.type == 'info' %}info-circle text-info{% elif notification.type == 'warning' %}exclamation-triangle text-warning{% else %}exclamation-circle text-danger{% endif %}"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1 small">{{ notification.title }}</h6>
+                                    <p class="text-muted small mb-1">{{ notification.message }}</p>
+                                    <small class="text-muted">{{ notification.created_at.strftime('%B %d, %Y at %I:%M %p') }}</small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-bell-slash text-muted mb-2" style="font-size: 2rem;"></i>
+                            <p class="text-muted small mb-0">No new notifications</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Help & Support -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h6 class="mb-0">
+                        <i class="fas fa-question-circle text-secondary me-2"></i>Need Help?
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="small text-muted mb-3">Our community is here to support you. Here are some quick tips:</p>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Be specific in your task descriptions
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Include clear location information
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Respond promptly to volunteer offers
+                        </li>
+                    </ul>
+                    <a href="{{ url_for('profile.profile') }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-user-cog me-1"></i>Update Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+.task-item {
+    transition: all 0.3s ease;
+}
+.task-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.task-category-icon {
+    font-size: 1.2rem;
+    width: 30px;
+    text-align: center;
+}
+.stat-item h4 {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+</style>
+{% endblock %}
